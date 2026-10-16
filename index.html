@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torneio Novo Vôlei</title>
+<meta name="theme-color" content="#0B1B3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B1B3D'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E🏐%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0B1B3D;--card:#132a5c;--gold:#FFCC00;--mut:#b8c2d9}
+body{background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+.c{background:var(--card);border-radius:1rem;padding:1rem;margin-bottom:.9rem}
+.b{background:var(--gold);color:var(--bg);font-weight:700;border-radius:.75rem;padding:.7rem .5rem;font-size:.9rem;transition:transform .1s}
+.b:active{transform:scale(.96)}
+.b2{background:transparent;border:2px solid var(--gold);color:var(--gold);font-weight:700;border-radius:.75rem;padding:.6rem .5rem;font-size:.85rem}
+.b3{background:#1f3d82;color:#fff;font-weight:700;border-radius:.75rem;padding:.6rem .5rem;font-size:.85rem}
+.big{font-size:5rem;line-height:1;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.in{background:#0B1B3D;border:1px solid #2c4686;border-radius:.6rem;padding:.55rem .7rem;color:#fff;width:100%}
+.mut{color:var(--mut)}h2{font-weight:800;font-size:1.15rem;color:var(--gold);margin-bottom:.6rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:#081330;border-top:1px solid #2c4686;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;padding:.6rem 0;font-size:.7rem;color:var(--mut)}nav button.on{color:var(--gold);font-weight:700}nav span{display:block;font-size:1.3rem}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:1rem}
+#modal>div{background:var(--card);border:2px solid var(--gold);border-radius:1rem;padding:1.2rem;max-width:26rem;width:100%;max-height:85vh;overflow:auto}
+table{width:100%;font-size:.85rem}th{color:var(--gold);text-align:center;padding:.3rem}td{text-align:center;padding:.4rem .2rem;border-top:1px solid #2c4686}td:nth-child(2){text-align:left}
+.chip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.dg{position:fixed;pointer-events:none;z-index:99;background:var(--gold);color:var(--bg);font-weight:800;padding:.4rem .7rem;border-radius:.6rem;transform:translate(-50%,-130%);box-shadow:0 4px 14px #0008}
+[data-slot].hl polygon{fill:#5a4a00}
+</style>
+</head>
+<body>
+<main class="max-w-3xl mx-auto p-3">
+<header class="py-2"><h1 class="sr-only">Torneio Novo Vôlei</h1><img src="data:image/webp;base64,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" alt="Circuito Novo Vôlei 4x4 Mensalistas" class="mx-auto block" style="width:100%;max-width:440px;border-radius:12px"><div class="flex items-center justify-between mt-2"><span id="adm" class="text-xs"></span><button class="b2" style="padding:.3rem .5rem;font-size:.75rem" onclick="showQR()">📱 QR Code</button></div></header>
+<div id="v"></div>
+</main>
+<nav id="nav"></nav>
+<div id="modal" onclick="if(event.target==this)closeM()"><div id="mb"></div></div>
+
+<script>
+// ---------- PWA ----------
+try{const u=location.href.split('#')[0],man={name:"Torneio Novo Vôlei",short_name:"Novo Vôlei",start_url:u,scope:u.replace(/[^/]*$/,''),display:"standalone",background_color:"#0B1B3D",theme_color:"#0B1B3D",icons:[{src:"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#0B1B3D'/><text x='50' y='68' font-size='56' text-anchor='middle'>🏐</text></svg>"),sizes:"any",type:"image/svg+xml",purpose:"any"}]};
+const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- Estado ----------
+const K='torneio-novo-volei-v1';
+// >>> CONFIGURAÇÃO ONLINE (tempo real). Deixe vazio para usar só neste aparelho.
+// db = URL do Realtime Database (ex: https://meu-projeto-default-rtdb.firebaseio.com) · key = Web API Key
+const CFG={db:'',key:'',email:'admin@novovolei.app'};
+const ON=!!(CFG.db&&CFG.key),PWH='249c397bd8a39d88f70c9fe7f08fa2ffa292c1775209d8c0b0571e032bd13b65';
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({pl:[],tm:[],mt:[],rs:[],cur:null,tmr:{on:false,min:0},bo:3,pts:25,ptl:15,d2:true},S||{});delete S.pw;
+let tab='live',adm=false,T={run:false,sec:0},tok,rtk,exp=0,MODE='rand',MN=0,pt,LS=0;
+const $=i=>document.getElementById(i),can=()=>adm||!ON;
+const badge=()=>adm?'<span style="color:var(--gold)">🔓 Admin</span>':ON?(LS?'<span style="color:#4ade80">🟢 Ao vivo</span>':'<span style="color:#fb923c">🟠 Reconectando…</span>'):'';
+const BO=m=>m.bo||S.bo||3,NEED=m=>Math.floor(BO(m)/2)+1,TG=m=>(m.tg&&m.tg[m.sets.length])||(BO(m)>1&&BO(m)%2&&m.sets.length>=BO(m)?(m.ptl||S.ptl||15):(m.pts||S.pts||25)),boT=m=>BO(m)==1?'set único':BO(m)%2?'melhor de '+BO(m)+' sets':BO(m)+' sets (todos jogados)';
+const norm=s=>{s.bkp=s.bkp||{};s.fmt=s.fmt||'rr';s.bo=s.bo||3;s.pts=s.pts||25;s.ptl=s.ptl||15;if(s.d2===undefined)s.d2=true;s.pl=s.pl||[];s.tm=s.tm||[];s.mt=s.mt||[];s.rs=s.rs||[];s.tm.forEach(t=>t.a=t.a||[]);s.mt.forEach(m=>{m.log=m.log||[];m.sets=m.sets||[[0,0]]});return s};norm(S);
+const stash=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const saveQ=()=>{fillBr();stash();if(ON&&adm){clearTimeout(pt);pt=setTimeout(push,250)}};
+const save=()=>{saveQ();render()};
+async function push(){try{const{tmr,rs,bk,...p}=S;await fetch(`${CFG.db}/state.json?auth=${await token()}`,{method:'PUT',body:JSON.stringify(p)})}catch(e){}}
+async function authReq(u,b,ct){return(await fetch(u,{method:'POST',headers:{'Content-Type':ct},body:b})).json()}
+const setTok=(t,r,e)=>{tok=t;rtk=r;exp=Date.now()+(+e-60)*1000;localStorage.setItem('tnv-rt',r)};
+async function signIn(pw){try{const d=await authReq(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CFG.key}`,JSON.stringify({email:CFG.email,password:pw,returnSecureToken:true}),'application/json');if(!d.idToken)return false;setTok(d.idToken,d.refreshToken,d.expiresIn);return true}catch(e){alert('Sem conexão com o servidor.');return false}}
+async function token(){if(Date.now()<exp)return tok;const d=await authReq(`https://securetoken.googleapis.com/v1/token?key=${CFG.key}`,'grant_type=refresh_token&refresh_token='+rtk,'application/x-www-form-urlencoded');if(!d.id_token)throw Error('bad');setTok(d.id_token,d.refresh_token,d.expires_in);return tok}
+async function pull(){try{const d=await(await fetch(CFG.db+'/.json')).json()||{};
+  S.rs=Object.entries(d.rs||{}).map(([id,v])=>({id,...v})).sort((a,b)=>a.t-b.t);
+  if(!adm&&d.state){const{tmr,bk}=S;S=norm({...d.state,tmr,bk,rs:S.rs})}
+  stash();const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}catch(e){}}
+function listen(){let d;const f=()=>{clearTimeout(d);d=setTimeout(pull,250)};try{const es=new EventSource(CFG.db+'/.json');es.addEventListener('put',f);es.addEventListener('patch',f);es.onopen=()=>{LS=1;$('adm').innerHTML=badge()};es.onerror=()=>{LS=0;$('adm').innerHTML=badge()}}catch(e){}addEventListener('online',f);pull()}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=i=>S.pl.find(p=>p.id==i)||{name:'—'};
+const TM=i=>S.tm.find(t=>t.id==i)||{name:'A definir',s:null,a:[]};
+const ros=i=>{const t=i&&S.tm.find(x=>x.id==i);return t?[t.s,...t.a]:null};
+const mkM=(a,b,x)=>({id:uid(),a:a||null,b:b||null,ra:ros(a),rb:ros(b),bo:S.bo||3,sets:[[0,0]],st:'wait',log:[],ph:'g',rd:'',...x});
+const res=src=>{if(!src)return null;const[k,i]=src.split(':'),x=gm(i);if(!x||x.st!='done')return null;const w=wins(x);if(w[0]==w[1])return null;return(k=='W')==(w[0]>w[1])?x.a:x.b};
+const fillBr=()=>S.mt.forEach(m=>{if(m.st!='wait'||!(m.fa||m.fb))return;if(m.fa){m.a=res(m.fa);m.ra=ros(m.a)}if(m.fb){m.b=res(m.fb);m.rb=ros(m.b)}});
+const gm=i=>S.mt.find(m=>m.id==i);
+const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const LB={atk:'⚔️ Ataque',ace:'🎯 Saque Ace',blk:'🧱 Bloqueio',dix:'🤏 Largadinha',pun:'🚩 Infração do adversário',def:'🛡️ Defesa Espetacular'};
+const wins=m=>{let a=0,b=0;m.sets.forEach(s=>{if(s[0]>s[1])a++;else if(s[1]>s[0])b++});return[a,b]};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nextStep=()=>!S.pl.length?{t:'Cadastre os jogadores do dia.',b:'Cadastrar jogadores',go:"goA('pl')"}:!S.tm.length?{t:'Monte os times (sorteio ou manual).',b:'Montar times',go:"goA('tm')"}:!S.mt.length?{t:'Escolha o formato e gere os jogos.',b:'Escolher formato e gerar jogos',go:"goA('tn')"}:!S.cur&&S.mt.some(m=>m.st!='done'&&m.a&&m.b)?{t:'Tudo pronto! Escolha uma partida para começar.',b:'Ir para o Jogo',go:"go('live')"}:null;
+const banner=()=>{const n=nextStep();return n?`<div class="c" style="border:2px solid var(--gold)"><div class="text-xs mut">Próximo passo</div><div class="font-bold">${n.t}</div><button class="b mt-2 w-full" onclick="${n.go}">${n.b}</button></div>`:''};
+const mod=h=>{mb.innerHTML=h;modal.style.display='flex'};
+const closeM=()=>{modal.style.display='none'};
+const ask=m=>window.confirm('⚠️ '+m+'\n\nTem certeza?');
+let OP=new Set(['pl']),KSEED='rand',K3=true;
+const goA=k=>{OP=new Set([k]);go('admin')};
+
+// ---------- Navegação ----------
+const TABS=[['live','🏐','Jogo'],['table','📊','Tabela'],['bracket','🏁','Chave'],['teams','👥','Times'],['rank','🏆','Ranking'],['admin','⚙️','Admin']];
+const go=t=>{tab=t;render();scrollTo(0,0)};
+function render(){
+  nav.innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('');
+  $('adm').innerHTML=badge();
+  v.innerHTML={live,bracket:bracketV,teams:teamsV,table:tableV,rank,admin:adminV}[tab]();
+  tick();
+}
+
+// ---------- Placar ----------
+function live(){
+  const m=gm(S.cur);
+  if(!m){
+    if(!S.mt.length)return`<div class="c text-center"><div class="text-4xl mb-2">🏐</div><p class="mut">${adm?'Nenhuma partida criada ainda.':'Aguardando o admin criar as partidas.'}</p></div>${adm?banner():''}`;
+    return`<h2>${adm?'Escolha a partida':'Aguardando o admin iniciar uma partida'}</h2>`+S.mt.map(x=>`<div class="c flex items-center gap-2"><div class="flex-1"><b>${E(TM(x.a).name)}</b> x <b>${E(TM(x.b).name)}</b><div class="text-xs mut">${x.rd?E(x.rd)+' · ':''}${x.st=='done'?'Finalizada '+wins(x).join(' x '):x.st=='live'?'Em andamento':'Aguardando'}</div></div>${x.st=='done'||!adm||!x.a||!x.b?'':`<button class="b px-4" onclick="openM('${x.id}')">${x.st=='live'?'Continuar':'Iniciar'}</button>`}</div>`).join('');
+  }
+  const w=wins(m),sc=m.sets.at(-1);
+  return`<div class="c text-center">
+  <div class="flex items-center justify-between text-sm mut">${adm?`<button class="b2 px-3" onclick="S.cur=null;save()">⇦ Partidas</button>`:'<span class="text-xs">🔴 Ao vivo</span>'}<b style="color:var(--gold)">${m.st=='done'?'ENCERRADA':'SET '+m.sets.length}</b><span>Sets ${w[0]}x${w[1]}</span></div>
+  ${adm?timerV():''}
+  ${adm&&m.st!='done'?'<div class="text-xs mut mt-2">Toque na jogada do time que marcou</div>':''}
+  <div class="grid grid-cols-2 gap-3 mt-3">${side(m,0)}${side(m,1)}</div>
+  ${adm?`<div class="grid grid-cols-3 gap-2 mt-3"><button class="b3" onclick="undo('${m.id}')">↩️ Desfazer</button><button class="b3" onclick="ptsM('${m.id}')">🎯 Pontos</button><button class="b3" onclick="boM('${m.id}')">🔢 Sets</button><button class="b3" onclick="subM('${m.id}')">🔄 Subst.</button><button class="b3" onclick="editSets('${m.id}')">✏️ Placar</button></div>`:''}
+  <div class="text-xs mut mt-2">Meta: ${TG(m)} pts (${S.d2===false?'sem diferença mínima':'diferença de 2'}) · ${boT(m)}</div></div>
+  ${m.st=='done'?destaque(m):''}
+  <div class="c"><h2>Histórico de Pontuação da Partida</h2>${feed(m)}</div>`;
+}
+function destaque(m){const c={},tk={};m.log.forEach(l=>{if(l.pid&&['atk','ace','blk','dix'].includes(l.type)){c[l.pid]=(c[l.pid]||0)+1;tk[l.pid]=l.k}});
+  const mx=Math.max(0,...Object.values(c));if(!mx)return'';
+  return`<div class="c text-center" style="border:2px solid var(--gold)"><div class="text-xs mut">⭐ Destaque da Partida · maior pontuador</div>${Object.keys(c).filter(k=>c[k]==mx).map(i=>`<div class="text-xl font-black" style="color:var(--gold)">${E(P(i).name)}</div><div class="text-sm">${E(TM(tk[i]?m.b:m.a).name)} · ${mx} ponto${mx>1?'s':''}</div>`).join('')}</div>`}
+function side(m,k){
+  const t=TM(k?m.b:m.a),r=k?m.rb:m.ra,done=m.st=='done',d=done?'disabled style="opacity:.4"':'';
+  return`<div class="rounded-xl p-2" style="background:#0B1B3D"><div class="text-xs mut truncate">${E(t.name)}</div>
+  <div class="text-sm font-bold mt-1" style="color:var(--gold)">⭐ ${E(P(r[0]).name)}</div><div class="text-[10px] mut">Capitão/Levantador</div>
+  <div class="big my-2">${m.sets.at(-1)[k]}</div>
+  ${adm?`<div class="grid grid-cols-2 gap-1.5">${['atk','ace','blk','dix'].map(x=>`<button ${d} class="b" onclick="pick('${m.id}',${k},'${x}')">${LB[x]}</button>`).join('')}
+  <button ${d} class="b2 col-span-2" onclick="pun('${m.id}',${k})">🚩 Ponto por infração</button>
+  <button ${d} class="b3 col-span-2" onclick="pick('${m.id}',${k},'def')">🛡️ Defesa Espetacular<br><small class="mut">não altera o placar</small></button></div>`:''}</div>`;
+}
+function openM(id){const m=gm(id);if(!m.a||!m.b)return alert('Esta partida ainda não tem os dois times definidos.');S.cur=id;if(m.st=='wait')m.st='live';save()}
+function pick(mid,k,type){if(!adm)return;
+  const m=gm(mid),r=k?m.rb:m.ra;
+  mod(`<h2>${LB[type]} — quem fez?</h2><div class="grid grid-cols-2 gap-2">${r.map(p=>`<button class="b" onclick="add('${mid}',${k},'${type}','${p}')">${E(P(p).name)}</button>`).join('')}</div><button class="b2 w-full mt-3" onclick="add('${mid}',${k},'${type}','')">Sem atribuir</button>`);
+}
+function pun(mid,k){if(!adm)return;mod(`<h2>Motivo da infração</h2><div class="grid gap-2">${['Toque na rede','Bola agredida','Reclamação'].map(x=>`<button class="b" onclick="add('${mid}',${k},'pun','','${x}')">${x}</button>`).join('')}</div>`)}
+function chk(m,k){const s=m.sets.at(-1);
+  if(s[k]>=TG(m)&&(S.d2===false?s[k]>s[1-k]:s[k]-s[1-k]>=2)){const w=wins(m);
+    if(w[k]>=NEED(m)||m.sets.length>=BO(m)){m.st='done';m.log.push({t:Date.now(),type:'end'});T.run=false}
+    else{m.log.push({t:Date.now(),type:'setend',n:m.sets.length});m.sets.push([0,0])}}}
+const rechk=m=>{if(m.st=='live'){chk(m,0);if(m.st=='live')chk(m,1)}};
+function ptsM(id){const m=gm(id);mod(`<h2>🎯 Pontos do set</h2><p class="text-sm mut mb-2">Set ${m.sets.length} desta partida. Vai até quantos pontos?</p><input id="ptv" type="number" min="1" class="in mb-3" value="${TG(m)}"><button class="b w-full mb-2" onclick="setMPts('${id}',1)">Só este set (${m.sets.length})</button><button class="b3 w-full mb-2" onclick="setMPts('${id}',2)">Todos os sets desta partida</button><button class="b2 w-full" onclick="closeM()">Cancelar</button>`)}
+function setMPts(id,mode){const m=gm(id),n=+$('ptv').value;if(!(n>0))return alert('Informe um número maior que zero.');
+  if(mode==1){m.tg=m.tg||{};m.tg[m.sets.length]=n}else{m.pts=n;m.ptl=n;delete m.tg}
+  closeM();rechk(m);save()}
+function setDefPts(){const a=+$('dp').value,b=+$('dl').value;if(!(a>0&&b>0))return alert('Informe valores maiores que zero.');
+  S.pts=a;S.ptl=b;S.d2=$('dd').checked;S.mt.forEach(m=>{if(m.st=='wait'){delete m.pts;delete m.ptl;delete m.tg}rechk(m)});save()}
+function add(mid,k,type,pid,note){
+  if(!adm)return;closeM();const m=gm(mid);if(!m||m.st=='done')return;const s=m.sets.at(-1);
+  if(type!='def')s[k]++;
+  m.log.push({t:Date.now(),k,type,pid:pid||null,note:note||'',set:m.sets.length});
+  if(type!='def')chk(m,k);
+  save();
+}
+function undo(mid){
+  if(!adm)return;const m=gm(mid);let l;if(!m.log.length||!ask('Desfazer (apagar) a última jogada registrada?'))return;
+  while((l=m.log.pop())){
+    if(l.type=='setend')m.sets.pop();
+    else if(l.type=='end')m.st='live';
+    else if(l.type=='sub'){const r=l.k?m.rb:m.ra;r[r.indexOf(l.in)]=l.out;break}
+    else{if(l.type!='def')m.sets.at(-1)[l.k]--;break}
+  }save();
+}
+function feed(m){
+  if(!m.log.length)return'<p class="mut text-sm">Nenhuma jogada registrada.</p>';
+  return m.log.map((l,i)=>[l,i]).reverse().map(([l,i])=>{
+    let t;
+    if(l.type=='setend')t=`✅ Set ${l.n} encerrado`;else if(l.type=='end')t='🏁 Partida encerrada';
+    else if(l.type=='sub')t=`🔄 Substituição (${E(TM(l.k?m.b:m.a).name)}): sai ${E(P(l.out).name)}, entra ${E(P(l.in).name)} — ${E(l.note)}`;
+    else t=`${LB[l.type]} — ${l.pid?E(P(l.pid).name):'—'} <span class="mut">(${E(TM(l.k?m.b:m.a).name)}${l.note?' · '+E(l.note):''})</span>`;
+    return`<div class="text-sm py-1.5 border-t" style="border-color:#2c4686"><span class="mut text-xs mr-2">${hm(l.t)}${l.set?' S'+l.set:''}</span>${t}${adm&&LB[l.type]?`<button class="mut ml-2" onclick="delLog('${m.id}',${i})">🗑</button>`:''}</div>`}).join('');
+}
+
+// ---------- Cronômetro ----------
+function timerV(){
+  const o=S.tmr;
+  return`<div class="mt-3 flex items-center justify-center gap-2 flex-wrap"><label class="text-xs mut flex items-center gap-1"><input type="checkbox" ${o.on?'checked':''} onchange="S.tmr.on=this.checked;save()"> Cronômetro</label>
+  ${o.on?`<span id="tm" class="text-2xl font-black tabular-nums" style="color:var(--gold)">00:00</span>
+  <button class="b3 px-3" onclick="tmrT()">${T.run?'⏸':'▶️'}</button><button class="b3 px-3" onclick="T.sec=0;T.run=false;tick()">⏹</button>
+  <label class="text-xs mut">Regressivo (min, 0 = progressivo) <input type="number" min="0" value="${o.min}" class="in" style="width:4rem;display:inline" onchange="S.tmr.min=+this.value||0;T.sec=0;save()"></label>`:''}</div>`;
+}
+function tmrT(){T.run=!T.run;render()}
+function tick(){
+  const e=document.getElementById('tm');if(!e)return;
+  const mn=S.tmr.min,s=mn>0?Math.max(0,mn*60-T.sec):T.sec;
+  e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+setInterval(()=>{if(T.run){T.sec++;if(S.tmr.min>0&&T.sec>=S.tmr.min*60){T.run=false;navigator.vibrate&&navigator.vibrate([300,100,300]);render()}tick()}},1000);
+
+// ---------- Sorteio ----------
+function teamsV(){
+  if(!S.tm.length)return`<div class="c text-center"><div class="text-4xl mb-2">👥</div><p class="mut">${can()?'Os times ainda não foram montados.':'O admin ainda não montou os times.'}</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tm')">Montar os times</button>`:''}</div>`;
+  return`<h2>Times</h2>`+S.tm.map(t=>`<div class="c"><div class="font-black text-lg">${E(t.name)}</div><div class="text-sm" style="color:var(--gold)">⭐ ${E(P(t.s).name)} <span class="mut">(capitão/levantador)</span></div><div class="text-sm mt-1">${t.a.map(x=>E(P(x).name)).join(' · ')}</div></div>`).join('')+(can()?`<button class="b2 w-full" onclick="goA('tm')">⚙️ Gerenciar times</button>`:'');
+}
+const det=(k,ic,t,sub,body)=>`<details class="c" ${OP.has(k)?'open':''} ontoggle="this.open?OP.add('${k}'):OP.delete('${k}')"><summary class="font-black cursor-pointer" style="color:var(--gold)">${ic} ${t}<div class="text-xs mut" style="font-weight:400">${sub}</div></summary><div class="mt-3">${body}</div></details>`;
+function plV(){
+  const L=S.pl.filter(p=>p.on!==false&&p.r=='S').length,A=S.pl.filter(p=>p.on!==false&&p.r!='S').length;
+  return`<div class="flex gap-2"><input id="pn" class="in" placeholder="Nome do jogador"><select id="pr" class="in" style="width:9rem"><option value="A">Atacante</option><option value="S">Levantador</option></select></div><button class="b w-full mt-2" onclick="addP()">➕ Adicionar jogador</button>
+  <div class="text-xs mut mt-3 mb-1">Marque quem joga hoje (${L} levantadores · ${A} atacantes)</div>${S.pl.length?S.pl.map(p=>`<div class="flex items-center gap-2 py-1.5 border-t" style="border-color:#2c4686"><input type="checkbox" ${p.on!==false?'checked':''} onchange="togP('${p.id}')"><span class="flex-1">${E(p.name)} <span class="text-xs mut">${p.r=='S'?'⭐ Levantador':'Atacante'}</span></span><button onclick="editP('${p.id}')" class="mut">✏️</button><button onclick="delP('${p.id}')" class="mut">✕</button></div>`).join(''):'<p class="mut text-sm">Ninguém cadastrado ainda.</p>'}`;
+}
+function tmAdm(){
+  const sel=S.pl.filter(p=>p.on!==false),L=sel.filter(p=>p.r=='S'),A=sel.filter(p=>p.r!='S');
+  if(MN<2)MN=Math.max(2,Math.min(L.length,Math.floor(A.length/3)));
+  const opt=(a,i)=>a.map((p,j)=>`<option value="${p.id}" ${j==i?'selected':''}>${E(p.name)}</option>`).join('');
+  const man=`<label class="text-xs mut">Número de times</label><input type="number" min="2" value="${MN}" class="in mb-2" onchange="MN=Math.max(2,+this.value||2);render()">`+Array.from({length:MN},(_,i)=>`<div class="mb-3 p-2 rounded-xl" style="background:#0B1B3D"><input id="mn${i}" class="in mb-1" value="Time ${i+1}"><label class="text-xs mut">⭐ Levantador/Capitão</label><select id="ms${i}" class="in mb-1">${opt(L,i)}</select><label class="text-xs mut">Atacantes</label>${[0,1,2].map(j=>`<select id="ma${i}_${j}" class="in mb-1">${opt(A,i*3+j)}</select>`).join('')}</div>`).join('')+`<button class="b w-full" onclick="manual()">✅ Montar times</button>`;
+  const cur=S.tm.length?`<div class="font-bold mt-4 mb-2" style="color:var(--gold)">Times atuais — edite o nome direto no campo</div>${S.tm.map(t=>`<div class="p-2 mb-2 rounded-xl" style="background:#0B1B3D"><div class="flex gap-2"><input class="in" value="${E(t.name)}" onchange="renT('${t.id}',this.value)"><button onclick="editT('${t.id}')" class="b3 px-3">✏️</button><button onclick="delTeam('${t.id}')" class="b3 px-3">🗑</button></div><div class="text-xs mut mt-1">⭐ ${E(P(t.s).name)} · ${t.a.map(x=>E(P(x).name)).join(', ')}</div></div>`).join('')}`:'';
+  return`<div class="text-xs mut mb-2">Disponíveis: ${L.length} levantadores · ${A.length} atacantes</div><div class="flex gap-2 mb-3"><button class="${MODE=='rand'?'b':'b2'} flex-1" onclick="MODE='rand';render()">🎲 Sorteio</button><button class="${MODE=='man'?'b':'b2'} flex-1" onclick="MODE='man';render()">✋ Escolher na mão</button></div>
+  ${MODE=='rand'?`<button class="b w-full" onclick="sort()">🎲 Sortear times</button><p class="text-xs mut mt-2">Cada time: 1 levantador/capitão + 3 atacantes sorteados. Depois você nomeia os times.</p>`:man}${cur}`;
+}
+const FM=[['rr','🔁','Todos contra todos','Pontos corridos: todos se enfrentam e a tabela define o campeão.'],['ko','🥊','Mata-mata','Chaveamento: quem perde está eliminado até sobrar o campeão.'],['rrko','🏅','Pontos corridos + fase final','Todos se enfrentam e os melhores jogam semifinal e final.'],['man','✋','Jogos na mão','Você escolhe cada confronto.']];
+function tnV(){
+  if(S.tm.length<2)return'<p class="mut text-sm">Monte pelo menos 2 times na etapa 2.</p>';
+  const o=k=>S.tm.map((t,i)=>`<option value="${t.id}" ${i==k?'selected':''}>${E(t.name)}</option>`).join('');
+  return`<label class="text-xs mut">Formato do torneio</label><div class="mt-1">${FM.map(([k,ic,t,d])=>`<button class="${S.fmt==k?'b':'b3'} w-full mb-2" style="text-align:left;padding:.7rem" onclick="S.fmt='${k}';save()">${ic} ${t}<div class="text-xs" style="font-weight:400">${d}</div></button>`).join('')}</div>
+  ${S.fmt=='ko'?`<div class="p-2 rounded-xl mb-2" style="background:#0B1B3D"><label class="text-xs mut">Posição dos times no chaveamento</label><select class="in mb-2" onchange="KSEED=this.value"><option value="rand" ${KSEED=='rand'?'selected':''}>Sorteada</option><option value="ord" ${KSEED=='ord'?'selected':''}>Pela ordem dos times</option></select><label class="flex gap-2 text-sm"><input type="checkbox" ${K3?'checked':''} onchange="K3=this.checked"> Disputa de 3º lugar</label></div>`:''}
+  ${S.fmt=='rrko'?'<p class="text-xs mut mb-2">Quando os jogos de pontos terminarem, use o botão "Gerar fase final" na aba Tabela.</p>':''}
+  ${S.fmt=='man'?'<p class="text-xs mut mb-2">Adicione os jogos abaixo, um por vez.</p>':`<button class="b w-full" onclick="gen()">⚙️ Gerar jogos automaticamente</button>${S.mt.length?'<p class="text-xs mt-1" style="color:#fb923c">Gerar de novo apaga as partidas atuais.</p>':''}`}
+  <div class="mt-4 p-3 rounded-xl" style="background:#0B1B3D"><div class="font-bold mb-2">➕ Escolher quem joga contra quem</div><div class="flex gap-2 items-center"><select id="na" class="in">${o(0)}</select><span>x</span><select id="nb" class="in">${o(1)}</select></div><input id="nl" class="in mt-2" placeholder="Rótulo opcional (ex: Rodada 1)"><button class="b w-full mt-2" onclick="addMatch()">Adicionar jogo</button><p class="text-xs mut mt-2">Funciona em qualquer formato. Para trocar os times de um jogo que já existe, use a etapa 5.</p></div>`;
+}
+function rulesV(){
+  return`<label class="text-xs mut">Número de sets por partida</label><div class="flex gap-2 items-center"><input id="dsb" type="number" min="1" max="99" class="in" style="width:5rem" value="${S.bo||3}" onchange="setDefBo(this.value)">${[1,3,5].map(n=>`<button class="b3 px-3" onclick="setDefBo(${n})">${n}</button>`).join('')}</div><p class="text-xs mut mt-1 mb-3">Ímpar: vence quem ganhar a maioria. Par: todos os sets são jogados e pode empatar.</p>
+  <div class="flex gap-2"><div class="flex-1"><label class="text-xs mut">Pontos (set normal)</label><input id="dp" type="number" min="1" class="in" value="${S.pts||25}" onchange="setDefPts()"></div><div class="flex-1"><label class="text-xs mut">Pontos (set decisivo)</label><input id="dl" type="number" min="1" class="in" value="${S.ptl||15}" onchange="setDefPts()"></div></div><label class="flex items-center gap-2 text-sm mt-2"><input type="checkbox" id="dd" ${S.d2===false?'':'checked'} onchange="setDefPts()"> Exigir diferença de 2 pontos</label><p class="text-xs mut mt-2">Vale para jogos ainda não iniciados. Para mudar uma partida ou set específico, use 🔢 e 🎯 na etapa 5 ou no Jogo.</p>`;
+}
+function mtV(){
+  if(!S.mt.length)return'<p class="mut text-sm">Ainda não há partidas. Gere os jogos na etapa 3.</p>';
+  const bt=(f,l)=>`<button class="b3 px-2" onclick="${f}">${l}</button>`;
+  return S.mt.map(m=>{const ok=m.a&&m.b;return`<div class="py-2 border-t" style="border-color:#2c4686"><div class="text-sm"><b>${E(TM(m.a).name)}</b> x <b>${E(TM(m.b).name)}</b><div class="text-xs mut">${m.rd?E(m.rd)+' · ':''}${boT(m)} · ${m.st=='done'?'finalizada':m.st=='live'?'em andamento':'aguardando'} ${m.sets.filter(x=>x[0]+x[1]).map(x=>x.join('-')).join(' · ')}</div></div>
+  <div class="flex gap-1.5 mt-1.5 flex-wrap">${ok?bt(`editSets('${m.id}')`,'✏️ Placar')+bt(`subM('${m.id}')`,'🔄 Subst.')+bt(`boM('${m.id}')`,'🔢 Sets')+bt(`ptsM('${m.id}')`,'🎯 Pontos'):''}${m.st=='done'?bt(`reopen('${m.id}')`,'♻️ Reabrir'):''}${m.st=='wait'?bt(`pairM('${m.id}')`,'🔀 Times'):ok?bt(`annul('${m.id}')`,'↺ Anular'):''}${bt(`delMatch('${m.id}')`,'🗑 Excluir')}</div></div>`}).join('');
+}
+function setDefBo(n){n=Math.round(+n);if(!(n>=1&&n<=99))return alert('Informe um número de sets entre 1 e 99.');S.bo=n;S.mt.filter(m=>m.st=='wait').forEach(m=>m.bo=n);save()}
+function boM(id){const m=gm(id);mod(`<h2>🔢 Sets da partida</h2><p class="text-sm mut mb-2">Quantos sets? (ímpar: vence a maioria · par: todos são jogados)</p><div class="flex gap-2 mb-3"><input id="bov" type="number" min="1" max="99" class="in" value="${BO(m)}">${[1,3,5].map(n=>`<button class="b3 px-3" onclick="$('bov').value=${n}">${n}</button>`).join('')}</div><button class="b w-full mb-2" onclick="setBo('${id}',$('bov').value)">Aplicar</button><button class="b2 w-full" onclick="closeM()">Cancelar</button>`)}
+function setBo(id,n){n=Math.round(+n);if(!(n>=1&&n<=99))return alert('Informe um número de sets entre 1 e 99.');
+  const m=gm(id);m.bo=n;closeM();const w=wins(m),pl=m.sets.filter(x=>x[0]+x[1]).length;
+  if(m.st=='live'&&(Math.max(...w)>=NEED(m)||pl>=n)){const l=m.sets.at(-1);if(m.sets.length>1&&!l[0]&&!l[1])m.sets.pop();m.st='done';m.log.push({t:Date.now(),type:'end'})}save()}
+function addP(){const n=pn.value.trim();if(!n)return;S.pl.push({id:uid(),name:n,r:pr.value,on:true});save()}
+function togP(i){const p=S.pl.find(x=>x.id==i);p.on=p.on===false;save()}
+function delP(i){if(ask('Remover jogador?')){S.pl=S.pl.filter(p=>p.id!=i);save()}}
+function editP(id){const p=S.pl.find(x=>x.id==id);mod(`<h2>✏️ Editar jogador</h2><input id="en" class="in mb-2" value="${E(p.name)}"><select id="er" class="in mb-3"><option value="A" ${p.r!='S'?'selected':''}>Atacante</option><option value="S" ${p.r=='S'?'selected':''}>Levantador</option></select><button class="b w-full" onclick="saveP('${id}')">Salvar</button>`)}
+function saveP(id){const p=S.pl.find(x=>x.id==id),n=$('en').value.trim();if(!n)return;p.name=n;p.r=$('er').value;closeM();save()}
+function editT(id){const t=TM(id),o=x=>S.pl.map(p=>`<option value="${p.id}" ${p.id==x?'selected':''}>${E(p.name)}</option>`).join('');
+  mod(`<h2>✏️ Editar ${E(t.name)}</h2><input id="tn" class="in mb-2" value="${E(t.name)}"><label class="text-xs mut">⭐ Levantador/Capitão</label><select id="ts" class="in mb-2">${o(t.s)}</select><label class="text-xs mut">Atacantes</label>${[0,1,2].map(j=>`<select id="ta${j}" class="in mb-1">${o(t.a[j])}</select>`).join('')}<p class="text-xs mut my-2">Em partidas já iniciadas, use Substituição para manter o histórico.</p><button class="b w-full" onclick="saveT('${id}')">Salvar</button>`)}
+function saveT(id){const t=TM(id),s=$('ts').value,a=[0,1,2].map(j=>$('ta'+j).value),ids=[s,...a];
+  if(ids.some(x=>!x)||new Set(ids).size!=4)return alert('Escolha 4 jogadores diferentes.');
+  t.name=$('tn').value.trim()||t.name;t.s=s;t.a=a;
+  S.mt.filter(m=>m.st=='wait').forEach(m=>{if(m.a==id)m.ra=[s,...a];if(m.b==id)m.rb=[s,...a]});closeM();save()}
+function delLog(mid,i){if(!adm)return;const m=gm(mid),l=m.log[i];
+  if(!l||!ask(`Apagar a jogada "${LB[l.type]}" do histórico de pontuação?${l.type!='def'?' O ponto também será removido do placar.':''}`))return;
+  if(l.type!='def'){const st=m.sets[(l.set||m.sets.length)-1];if(st&&st[l.k]>0)st[l.k]--}
+  m.log.splice(i,1);save()}
+function delTeam(id){const t=TM(id),n=S.mt.filter(m=>m.a==id||m.b==id).length;
+  if(!ask(`Apagar "${t.name}" e as ${n} partida(s) desse time? Placares e jogadas dessas partidas também serão apagados.`))return;
+  S.tm=S.tm.filter(x=>x.id!=id);S.mt=S.mt.filter(m=>m.a!=id&&m.b!=id);if(!gm(S.cur))S.cur=null;save()}
+function build(teams,res){
+  if((S.tm.length||S.mt.length)&&!ask('Isso substitui os times e apaga as partidas atuais.'))return;
+  S.tm=teams.map((t,i)=>({id:uid(),name:t.name||'Time '+(i+1),s:t.s,a:t.a}));S.mt=[];S.cur=null;
+  if(res&&res.length)alert('Reservas (ficaram de fora): '+res.map(p=>p.name).join(', '));
+  OP=new Set(['tm']);save();go('admin');
+}
+function renT(id,v){v=v.trim();if(v){TM(id).name=v;saveQ()}}
+const rr=ids=>{const o=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)o.push(mkM(ids[i],ids[j],{rd:'Fase de pontos'}));return o};
+function ko(ids){
+  const n=ids.length;let p=1;while(p<n)p*=2;let ord=[1];while(ord.length<p){const m=ord.length*2+1;ord=ord.flatMap(x=>[x,m-x])}
+  let ent=ord.map(x=>ids[x-1]?{t:ids[x-1]}:{}),out=[],sf=[];
+  const nm={2:'Final',4:'Semifinal',8:'Quartas de final',16:'Oitavas de final'};
+  while(ent.length>1){const nx=[],rd=nm[ent.length]||'Rodada de '+ent.length;
+    for(let i=0;i<ent.length;i+=2){const A=ent[i],B=ent[i+1];
+      if(!A.t&&!A.m)nx.push(B);else if(!B.t&&!B.m)nx.push(A);
+      else{const m=mkM(A.t,B.t,{ph:'k',rd,fa:A.m?'W:'+A.m:null,fb:B.m?'W:'+B.m:null});out.push(m);nx.push({m:m.id});if(ent.length==4)sf.push(m.id)}}
+    ent=nx}
+  if(K3&&sf.length==2)out.push(mkM(null,null,{ph:'k',rd:'Disputa do 3º lugar',fa:'L:'+sf[0],fb:'L:'+sf[1]}));
+  return out}
+function gen(){
+  if(S.tm.length<2)return alert('Monte pelo menos 2 times antes.');
+  if(S.mt.length&&!ask('Isso apaga todas as partidas atuais (placares e jogadas) e cria novas.'))return;
+  const ids=S.tm.map(t=>t.id);S.cur=null;
+  S.mt=S.fmt=='ko'?ko(KSEED=='rand'?shuf(ids):ids):rr(ids);
+  save();go('table')}
+function addMatch(){const a=$('na').value,b=$('nb').value;if(!a||!b||a==b)return alert('Escolha dois times diferentes.');S.mt.push(mkM(a,b,{rd:$('nl').value.trim()}));save()}
+function pairM(id){const m=gm(id);if(m.st!='wait')return alert('Só dá para trocar os times de jogos que ainda não começaram. Anule a partida primeiro.');
+  const o=x=>`<option value="">A definir</option>`+S.tm.map(t=>`<option value="${t.id}" ${t.id==x?'selected':''}>${E(t.name)}</option>`).join('');
+  mod(`<h2>🔀 Quem joga contra quem</h2><label class="text-xs mut">Time A</label><select id="pa" class="in mb-2">${o(m.a)}</select><label class="text-xs mut">Time B</label><select id="pb" class="in mb-2">${o(m.b)}</select><label class="text-xs mut">Rótulo (opcional)</label><input id="pl2" class="in mb-3" value="${E(m.rd||'')}"><button class="b w-full" onclick="savePair('${id}')">Salvar</button>`)}
+function savePair(id){const m=gm(id),a=$('pa').value,b=$('pb').value;if(a&&a==b)return alert('Escolha times diferentes.');
+  m.a=a||null;m.b=b||null;m.ra=ros(m.a);m.rb=ros(m.b);delete m.fa;delete m.fb;m.rd=$('pl2').value.trim();closeM();save()}
+function delMatch(id){const m=gm(id);if(!ask(`Excluir a partida ${TM(m.a).name} x ${TM(m.b).name}? Placar e jogadas serão apagados.`))return;S.mt=S.mt.filter(x=>x.id!=id);if(S.cur==id)S.cur=null;save()}
+function finalM(){const n=S.tm.length,pend=S.mt.some(m=>m.ph!='k'&&m.st!='done');
+  mod(`<h2>🏅 Fase final</h2>${pend?'<p class="text-xs mb-2" style="color:#fb923c">Ainda há jogos da fase de pontos sem terminar.</p>':''}<label class="text-xs mut">Quantos times se classificam?</label><select id="fq" class="in mb-2">${Array.from({length:Math.min(n,8)-1},(_,i)=>i+2).map(q=>`<option ${q==Math.min(4,n)?'selected':''}>${q}</option>`).join('')}</select><label class="flex gap-2 text-sm mb-3"><input type="checkbox" id="f3" checked> Disputa de 3º lugar</label><button class="b w-full" onclick="genFinal()">Gerar fase final</button><button class="b2 w-full mt-2" onclick="closeM()">Cancelar</button>`)}
+function genFinal(){const q=+$('fq').value;K3=$('f3').checked;const ids=calc().slice(0,q).map(x=>x.t.id);closeM();S.mt.push(...ko(ids));save()}
+function sort(){
+  const sel=S.pl.filter(p=>p.on!==false),lv=shuf(sel.filter(p=>p.r=='S')),at=shuf(sel.filter(p=>p.r!='S')),n=Math.min(lv.length,Math.floor(at.length/3));
+  if(n<2)return alert('São necessários ao menos 2 levantadores e 6 atacantes selecionados.');
+  build(Array.from({length:n},(_,i)=>({s:lv[i].id,a:at.slice(i*3,i*3+3).map(p=>p.id)})),[...lv.slice(n),...at.slice(n*3)]);
+}
+function manual(){
+  const teams=[],ids=[];
+  for(let i=0;i<MN;i++){const t={name:$('mn'+i).value.trim(),s:$('ms'+i).value,a:[0,1,2].map(j=>$(`ma${i}_${j}`).value)};ids.push(t.s,...t.a);teams.push(t)}
+  if(ids.some(x=>!x))return alert('Faltam jogadores para completar todos os times.');
+  if(new Set(ids).size!=ids.length)return alert('Há jogador repetido em mais de um lugar. Ajuste e tente de novo.');
+  build(teams,[]);
+}
+
+// ---------- Tabela & Histórico ----------
+function calc(){
+  const r={};S.tm.forEach(t=>r[t.id]={t,j:0,v:0,d:0,sg:0,sp:0,pp:0,pc:0,pts:0});
+  S.mt.filter(m=>m.st=='done'&&m.ph!='k').forEach(m=>{const w=wins(m),A=r[m.a],B=r[m.b];if(!A||!B)return;
+    A.j++;B.j++;A.sg+=w[0];A.sp+=w[1];B.sg+=w[1];B.sp+=w[0];
+    m.sets.forEach(s=>{A.pp+=s[0];A.pc+=s[1];B.pp+=s[1];B.pc+=s[0]});
+    if(w[0]>w[1]){A.v++;B.d++;A.pts+=3}else if(w[1]>w[0]){B.v++;A.d++;B.pts+=3}else{A.pts++;B.pts++}});
+  return Object.values(r).sort((x,y)=>y.pts-x.pts||(y.sg-y.sp)-(x.sg-x.sp)||(y.pp-y.pc)-(x.pp-x.pc));
+}
+function tableV(){
+  if(!S.tm.length)return`<div class="c text-center"><div class="text-4xl mb-2">📊</div><p class="mut">A tabela aparece depois que os times forem montados.</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tm')">Montar os times</button>`:''}</div>`;
+  const grp=S.mt.filter(m=>m.ph!='k'),kos=S.mt.filter(m=>m.ph=='k'),dn=grp.filter(m=>m.st=='done'),pd=grp.filter(m=>m.st!='done');
+  const mrow=m=>`<div class="flex items-center gap-2 py-2 border-t" style="border-color:#2c4686"><div class="flex-1 text-sm"><b>${E(TM(m.a).name)}</b> <b style="color:var(--gold)">${m.st=='wait'?'':wins(m).join(' x ')}</b> ${m.st=='wait'?'x':''} <b>${E(TM(m.b).name)}</b><div class="text-xs mut">${m.rd&&m.ph!='k'?E(m.rd)+' · ':''}${m.sets.filter(s=>s[0]+s[1]).map(s=>s.join('-')).join(' · ')||'sem jogo'}</div></div>${adm&&m.st=='done'?`<button class="b2 px-2" onclick="editSets('${m.id}')">✏️ Editar</button>`:''}${m.st!='done'&&can()&&m.a&&m.b?`<button class="b px-3" onclick="openM('${m.id}');go('live')">Jogar</button>`:''}</div>`;
+  const fin=kos.find(m=>m.rd=='Final'),fw=fin&&fin.st=='done'?wins(fin):null,ch=fw&&fw[0]!=fw[1]?(fw[0]>fw[1]?fin.a:fin.b):null;
+  let h='';
+  if(ch)h+=`<div class="c text-center" style="border:2px solid var(--gold)"><div class="text-5xl">🏆</div><div class="text-xs mut">Campeão</div><div class="text-2xl font-black" style="color:var(--gold)">${E(TM(ch).name)}</div><div class="text-sm">⭐ ${E(P(TM(ch).s).name)}</div></div>`;
+  if(kos.length)h+=`<div class="c"><h2>Chaveamento</h2>${[...new Set(kos.map(m=>m.rd))].map(r=>`<div class="text-xs mut mt-3 mb-1">${E(r)}</div>${kos.filter(m=>m.rd==r).map(mrow).join('')}`).join('')}<p class="text-xs mut mt-2">Em caso de empate, o admin ajusta o placar para definir quem avança.</p></div>`;
+  if(can()&&S.fmt=='rrko'&&!kos.length&&grp.length)h+=`<button class="b w-full mb-3" onclick="finalM()">🏅 Gerar fase final</button>`;
+  if(S.fmt!='ko'||grp.length){const rows=calc();h+=`<div class="c overflow-x-auto"><h2>Classificação</h2><table><tr><th>#</th><th style="text-align:left">Time</th><th>Pts</th><th>J</th><th>V</th><th>D</th><th>Sets</th><th>Saldo</th></tr>
+  ${rows.map((x,i)=>`<tr><td>${i==0&&x.j?'🥇':i+1}</td><td><b>${E(x.t.name)}</b><div class="text-xs mut">⭐ ${E(P(x.t.s).name)}</div></td><td class="font-black" style="color:var(--gold)">${x.pts}</td><td>${x.j}</td><td>${x.v}</td><td>${x.d}</td><td>${x.sg-x.sp}</td><td>${x.pp-x.pc}</td></tr>`).join('')}</table>
+  <p class="text-xs mut mt-2">Vitória = 3 pts · J jogos · V vitórias · D derrotas · Sets e Saldo = diferença de sets e de pontos</p></div>`}
+  if(!S.mt.length)h+=`<div class="c text-center"><p class="mut">Os jogos ainda não foram criados.</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tn')">Escolher formato e gerar jogos</button>`:''}</div>`;
+  if(grp.length)h+=`<div class="c"><h2>Próximos jogos</h2>${pd.map(mrow).join('')||'<p class="mut text-sm">Nenhum.</p>'}</div><div class="c"><h2>Histórico</h2>${dn.map(mrow).join('')||'<p class="mut text-sm">Nenhum jogo finalizado.</p>'}</div>`;
+  return h;
+}
+
+// ---------- Rankings ----------
+function rank(){
+  const st={};S.mt.forEach(m=>m.log.forEach(l=>{if(l.pid&&LB[l.type]){(st[l.pid]??={atk:0,ace:0,blk:0,dix:0,def:0})[l.type]++}}));
+  const g=p=>st[p.id]||{atk:0,ace:0,blk:0,dix:0,def:0};
+  const top=(f,src=S.pl)=>src.map(p=>({p,v:f(g(p),p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+  const cw={};S.mt.filter(m=>m.st=='done').forEach(m=>{const w=wins(m),t=w[0]>w[1]?TM(m.a):w[1]>w[0]?TM(m.b):null;if(t)cw[t.s]=(cw[t.s]||0)+1});
+  const card=(ic,t,l,u)=>`<div class="c"><h2>${ic} ${t}</h2>${l.length?l.map((x,i)=>`<div class="flex py-1.5 border-t" style="border-color:#2c4686"><span class="w-7">${i==0?'👑':i+1}</span><span class="flex-1 ${i==0?'font-black':''}" ${i==0?'style="color:var(--gold)"':''}>${E(x.p.name)}</span><b>${x.v} <span class="text-xs mut">${u}</span></b></div>`).join(''):'<p class="mut text-sm">Sem registros ainda.</p>'}</div>`;
+  return card('🏅','MVP Geral do Torneio',top(s=>s.atk+s.ace+s.blk+s.dix),'pts')
+   +card('⚔️','Rei do Ataque',top(s=>s.atk+s.dix),'pts')
+   +card('🧱','Melhor Bloqueador',top(s=>s.blk),'bloqueios')
+   +card('🛡️','Defesa Espetacular',top(s=>s.def),'defesas')
+   +card('🎯','Rei do Saque',top(s=>s.ace),'aces')
+   +card('⭐','Capitão/Levantador do Ano',top((s,p)=>(cw[p.id]||0)*3+s.dix,S.pl.filter(p=>p.r=='S')),'pts')
+   +`<p class="text-xs mut -mt-2 mb-3">MVP Geral = soma de todos os pontos (ataque, saque ace, bloqueio e largadinha) · Ataque = ataques + largadinhas · Capitão = 3 por vitória + largadinhas</p>`
+   +resenha();
+}
+const PRE=[['🔥','O mais estressadinho'],['🗣️','O mais barraqueiro'],['🤡','O palhaço da quadra'],['😭','O mais chorão'],['🐢','O mais lento'],['😴','O mais dorminhoco'],['🚩','O rei da infração'],['🍺','O rei da resenha']];
+function resenha(){
+  const form=can()?`<div class="mb-3 p-3 rounded-xl" style="background:#0B1B3D"><label class="text-xs mut">Quem vai pro mural?</label>
+  <select id="rp" class="in mb-1"><option value="">Escolha um jogador</option>${S.pl.map(p=>`<option>${E(p.name)}</option>`).join('')}</select>
+  <input id="rn" class="in mb-2" placeholder="ou digite outro nome">
+  <label class="text-xs mut">Título (toque para usar ou escreva o seu)</label>
+  <div class="flex flex-wrap gap-1.5 my-1.5">${PRE.map((x,i)=>`<button class="b3" style="padding:.3rem .5rem;font-size:.75rem" onclick="fillR(${i})">${x[0]} ${x[1]}</button>`).join('')}</div>
+  <div class="flex gap-2 mb-2"><input id="re" class="in" style="width:4.2rem;text-align:center" maxlength="4" placeholder="😀"><input id="rh" class="in" maxlength="40" placeholder="Ex: O mais estressadinho"></div>
+  <textarea id="rt" class="in mb-2" rows="2" maxlength="180" placeholder="Descrição: conte o motivo da resenha..."></textarea>
+  <button class="b w-full" onclick="addR()">📣 Postar no mural</button></div>`:'';
+  const cards=[...S.rs].reverse().map(r=>`<div class="flex gap-3 py-3 border-t" style="border-color:#2c4686"><div class="text-4xl">${E(r.e||'📣')}</div><div class="flex-1 text-sm"><div class="font-black" style="color:var(--gold)">${E(r.h||r.k||'Resenha')}</div>${r.p?`<div class="font-bold text-base">${E(r.p)}</div>`:''}<div>${E(r.x)}</div><div class="text-xs mut mt-1">${hm(r.t)}${can()?` <button class="mut" onclick="delR('${r.id}')">🗑 apagar</button>`:''}</div></div></div>`).join('')||'<p class="mut text-sm">O mural está vazio. Aguarde as resenhas!</p>';
+  return`<div class="c"><h2>📣 Mural de Resenha</h2>${form}${cards}</div>`;
+}
+function fillR(i){$('re').value=PRE[i][0];$('rh').value=PRE[i][1]}
+async function addR(){
+  const p=$('rn').value.trim()||$('rp').value,h=$('rh').value.trim(),x=$('rt').value.trim();
+  if(!p)return alert('Escolha ou digite quem vai pro mural.');
+  if(!h&&!x)return alert('Coloque um título ou uma descrição.');
+  const r={t:Date.now(),p,e:$('re').value.trim()||'📣',h,x};
+  if(ON){try{await fetch(`${CFG.db}/rs.json?auth=${await token()}`,{method:'POST',body:JSON.stringify(r)});pull()}catch(e){alert('Sem conexão.')}}
+  else{S.rs.push({id:uid(),...r});save()}
+}
+async function delR(i){if(!ask('Apagar este recado do mural?'))return;if(ON){try{await fetch(`${CFG.db}/rs/${i}.json?auth=${await token()}`,{method:'DELETE'});pull()}catch(e){}}else{S.rs=S.rs.filter(r=>r.id!=i);save()}}
+
+// ---------- Chaveamento ----------
+const BW=120,BH=30,BK=(()=>{const o={};for(let i=0;i<8;i++)o['r1_'+i]=[0,6+i*38+(i>>1)*10];
+  for(let i=0;i<4;i++)o['r2_'+i]=[150,(o['r1_'+2*i][1]+o['r1_'+(2*i+1)][1])/2];
+  for(let i=0;i<2;i++)o['r3_'+i]=[300,(o['r2_'+2*i][1]+o['r2_'+(2*i+1)][1])/2];
+  o.ch=[450,(o.r3_0[1]+o.r3_1[1])/2];return o})();
+const draft=()=>S.bk||S.bkp||{};
+const same=(a,b)=>{const x=Object.keys(a),y=Object.keys(b);return x.length==y.length&&x.every(k=>a[k]==b[k])};
+function bracketSvg(sl,ed){
+  const cn=(a,b,c)=>{const[ax,ay]=BK[a],[,by]=BK[b],[cx,cy]=BK[c],x1=ax+BW,xm=x1+(cx-x1)/2;return`M${x1} ${ay+15}H${xm}V${by+15}M${x1} ${by+15}H${xm}M${xm} ${(ay+by)/2+15}H${cx}`};
+  let h=`<svg viewBox="0 0 570 346" style="min-width:560px;width:100%;display:block"><path fill="none" stroke="#FFCC00" stroke-width="2" d="${[['r1_0','r1_1','r2_0'],['r1_2','r1_3','r2_1'],['r1_4','r1_5','r2_2'],['r1_6','r1_7','r2_3'],['r2_0','r2_1','r3_0'],['r2_2','r2_3','r3_1'],['r3_0','r3_1','ch']].map(a=>cn(...a)).join('')}"/>`;
+  for(const k in BK){const[x,y]=BK[k],id=sl[k],t=id&&S.tm.find(z=>z.id==id),n=t?t.name:'',ch=k=='ch',sh=n.length>(ch?10:14)?n.slice(0,ch?9:13)+'…':n;
+    h+=`<g data-slot="${k}" ${ed?`onclick="slotM('${k}')" style="cursor:pointer"`:''}><polygon points="${x+8},${y} ${x+BW},${y} ${x+BW},${y+BH-8} ${x+BW-8},${y+BH} ${x},${y+BH} ${x},${y+8}" fill="${ch?'#FFCC00':'#151515'}" stroke="#FFCC00" stroke-width="2"/><text x="${x+BW/2}" y="${y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="${ch?'#0B1B3D':n?'#fff':'#666'}" style="pointer-events:none">${n?(ch?'🏆 ':'')+E(sh):ch?'🏆':ed?'+':''}</text></g>`}
+  return h+'</svg>'}
+function bracketV(){
+  const pub=S.bkp||{},has=Object.keys(pub).length>0;
+  if(!adm)return`<h2>🏁 Chaveamento</h2><div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(pub,false)}</div>${has?`<p class="text-xs mut text-center">Atualizado às ${hm(S.bkpt)}</p>`:'<p class="text-sm mut text-center">O chaveamento ainda não foi divulgado pelo admin.</p>'}`;
+  const dr=draft(),dirty=!same(dr,pub);
+  return`<h2>🏁 Chaveamento</h2><div class="c"><div class="text-xs mut mb-2">Times — arraste até uma posição (ou toque na posição para escolher o time)</div><div class="flex flex-wrap gap-2">${S.tm.length?S.tm.map(t=>`<div class="b chip" onpointerdown="dgStart(event,'${t.id}')">${E(t.name)}</div>`).join(''):'<span class="mut text-sm">Monte os times primeiro (aba Admin).</span>'}</div></div>
+  <div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(dr,true)}</div>
+  ${dirty?'<div class="text-xs mb-2" style="color:#fb923c">⚠️ Há mudanças que os espectadores ainda não veem. Toque em Confirmar e publicar.</div>':has?'<div class="text-xs mb-2" style="color:#4ade80">✅ Publicado: os espectadores veem este chaveamento.</div>':''}
+  <div class="flex gap-2"><button class="b flex-1" onclick="pubBk()">✅ Confirmar e publicar</button><button class="b3 flex-1" onclick="clrBk()">🧹 Limpar</button></div>`;
+}
+function setSlot(k,id){const d={...draft()};if(id)d[k]=id;else delete d[k];S.bk=d;saveQ();render()}
+function slotM(k){mod(`<h2>Quem ocupa esta posição?</h2>${S.tm.length?`<div class="grid gap-2">${S.tm.map(t=>`<button class="b" onclick="setSlot('${k}','${t.id}');closeM()">${E(t.name)}</button>`).join('')}</div>`:'<p class="mut text-sm">Nenhum time criado ainda.</p>'}<button class="b3 w-full mt-2" onclick="setSlot('${k}','');closeM()">Limpar posição</button><button class="b2 w-full mt-2" onclick="closeM()">Cancelar</button>`)}
+function pubBk(){S.bkp={...draft()};S.bkpt=Date.now();delete S.bk;save()}
+function clrBk(){if(ask('Limpar todas as posições do chaveamento? Os espectadores só deixam de ver quando você confirmar e publicar.')){S.bk={};save()}}
+let DG=null;
+const slotAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-slot]'):null};
+function dgStart(e,tid){e.preventDefault();const g=document.createElement('div');g.className='dg';g.textContent=TM(tid).name;document.body.appendChild(g);DG={tid,g};dgMove(e)}
+function dgMove(e){if(!DG)return;DG.g.style.left=e.clientX+'px';DG.g.style.top=e.clientY+'px';document.querySelectorAll('[data-slot].hl').forEach(x=>x.classList.remove('hl'));const s=slotAt(e.clientX,e.clientY);if(s)s.classList.add('hl')}
+function dgEnd(e){if(!DG)return;const s=slotAt(e.clientX,e.clientY),id=DG.tid;DG.g.remove();DG=null;document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));if(s)setSlot(s.getAttribute('data-slot'),id)}
+document.addEventListener('pointermove',dgMove);document.addEventListener('pointerup',dgEnd);document.addEventListener('pointercancel',()=>{if(DG){DG.g.remove();DG=null}});
+
+// ---------- QR Code ----------
+const U=()=>location.href.split('#')[0].split('?')[0];
+function showQR(){
+  mod(`<h2>📱 Acompanhe ao vivo</h2><p class="text-sm mut mb-3">Aponte a câmera do celular para o QR Code e veja o placar em tempo real.</p>
+  <div id="qr" class="mx-auto bg-white p-3 rounded-xl" style="width:fit-content"></div>
+  <p class="text-xs mut mt-3 break-all text-center">${E(U())}</p>
+  <div class="flex gap-2 mt-3"><button class="b flex-1" onclick="copyU()">📋 Copiar link</button>${navigator.share?`<button class="b3 flex-1" onclick="shareU()">Compartilhar</button>`:''}</div>
+  ${location.protocol=='file:'?'<p class="text-xs mt-3" style="color:#fb923c">Publique o app (GitHub Pages) para o QR funcionar em outros celulares.</p>':''}
+  ${ON?'':'<p class="text-xs mt-3" style="color:#fb923c">Para o público ver as mudanças em tempo real, configure o Firebase (CFG no topo do código).</p>'}
+  <button class="b2 w-full mt-3" onclick="closeM()">Fechar</button>`);
+  try{new QRCode($('qr'),{text:U(),width:220,height:220,colorDark:'#0B1B3D',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').textContent='QR indisponível (sem conexão).'}
+}
+function copyU(){navigator.clipboard&&navigator.clipboard.writeText(U()).then(()=>alert('Link copiado!'))}
+function shareU(){navigator.share({title:'Torneio Novo Vôlei',url:U()}).catch(()=>{})}
+
+// ---------- Admin ----------
+function adminV(){
+  if(!adm)return`<div class="c"><h2>🔐 Área do Administrador</h2><input id="pw" type="password" autocomplete="off" class="in" placeholder="Senha" onkeydown="if(event.key=='Enter')login()"><button class="b w-full mt-2" onclick="login()">Entrar</button></div>`;
+  return banner()
+  +det('pl','1️⃣','Jogadores','Cadastre e marque quem joga hoje',plV())
+  +det('tm','2️⃣','Times','Sorteie ou escolha os times e dê nome a eles',tmAdm())
+  +det('tn','3️⃣','Torneio','Formato (mata-mata, pontos corridos…) e confrontos',tnV())
+  +det('rg','4️⃣','Regras','Número de sets e pontos por set',rulesV())
+  +det('mt','5️⃣','Partidas','Controle total: placar, times, sets, pontos',mtV())
+  +`<div class="c"><div class="flex gap-2"><button class="b3 flex-1" onclick="logout()">Sair do admin</button><button class="b3 flex-1" onclick="resetAll()">Zerar torneio</button></div></div>`;
+}
+async function login(){const p=pw.value;let ok=false;
+  if(ON)ok=await signIn(p);
+  else try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p)))].map(b=>b.toString(16).padStart(2,'0')).join('');ok=h===PWH}catch(e){alert('Abra o app por um endereço https para entrar como admin.')}
+  if(ok){adm=true;render()}else{alert('Senha incorreta.');pw.value=''}}
+function logout(){adm=false;localStorage.removeItem('tnv-rt');if(ON)pull();render()}
+function resetAll(){if(ask('Apagar jogadores, times e partidas?')){S.pl=[];S.tm=[];S.mt=[];S.cur=null;save()}}
+function editSets(id){
+  const m=gm(id),r=prompt('Placar por set, separados por vírgula (ex: 25-20,18-25,15-12):',m.sets.map(s=>s.join('-')).join(','));
+  if(r===null)return;
+  const a=r.split(',').map(x=>x.trim().split('-').map(n=>parseInt(n)));
+  if(!a.length||a.some(s=>s.length!=2||s.some(n=>isNaN(n)||n<0)))return alert('Formato inválido.');
+  m.sets=a;if(m.st=='wait')m.st='live';save();
+}
+function delSet(id){const m=gm(id);if(m.sets.length>1&&ask(`Remover o último set (${m.sets.at(-1).join(' x ')})?`)){m.sets.pop();save()}}
+function reopen(id){const m=gm(id);m.st='live';const i=m.log.map(l=>l.type).lastIndexOf('end');if(i>=0)m.log.splice(i,1);S.cur=id;save();alert('Partida reaberta. Ajuste o placar se necessário.')}
+function annul(id){if(!ask('Anular partida? Placar e jogadas serão apagados.'))return;const m=gm(id);m.sets=[[0,0]];m.log=[];m.st='wait';m.ra=ros(m.a);m.rb=ros(m.b);if(S.cur==id)S.cur=null;save()}
+function subM(id){
+  const m=gm(id),inn=[...m.ra,...m.rb],bench=S.pl.filter(p=>!inn.includes(p.id));
+  if(!bench.length)return alert('Nenhum jogador disponível no banco. Cadastre mais jogadores.');
+  mod(`<h2>🔄 Substituição</h2><label class="text-xs mut">Sai</label><select id="so" class="in mb-2">${[[0,m.ra],[1,m.rb]].map(([k,r])=>r.map(p=>`<option value="${k}:${p}">${E(TM(k?m.b:m.a).name)} — ${E(P(p).name)}</option>`).join('')).join('')}</select>
+  <label class="text-xs mut">Entra</label><select id="si" class="in mb-2">${bench.map(p=>`<option value="${p.id}">${E(p.name)}</option>`).join('')}</select>
+  <label class="text-xs mut">Motivo</label><select id="sr" class="in mb-3"><option>Lesão</option><option>Cansaço</option><option>Outro</option></select>
+  <button class="b w-full" onclick="doSub('${id}')">Confirmar</button>`);
+}
+function doSub(id){
+  const m=gm(id),[k,out]=so.value.split(':'),r=+k?m.rb:m.ra;
+  r[r.indexOf(out)]=si.value;
+  m.log.push({t:Date.now(),type:'sub',k:+k,out,in:si.value,note:sr.value});
+  closeM();save();
+}
+(async()=>{if(ON){const r=localStorage.getItem('tnv-rt');if(r){rtk=r;try{await token();adm=true}catch(e){if(e.message!='bad')adm=true;else localStorage.removeItem('tnv-rt')}}listen()}render()})();
+</script>
+</body>
+</html>
