@@ -47,7 +47,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 const K='torneio-novo-volei-v1';
 // >>> CONFIGURAÇÃO ONLINE (tempo real). Deixe vazio para usar só neste aparelho.
 // db = URL do Realtime Database (ex: https://meu-projeto-default-rtdb.firebaseio.com) · key = Web API Key
-const CFG={db:'',key:'',email:'admin@novovolei.app'};
+const CFG={db:'https://torneionovovolei-default-rtdb.firebaseio.com',key:'AIzaSyAgX-O0ooEOkwiCU4uxpR8ewPGIPPivvfA',email:'admin@novovolei.app'};
 const ON=!!(CFG.db&&CFG.key),PWH='249c397bd8a39d88f70c9fe7f08fa2ffa292c1775209d8c0b0571e032bd13b65';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({pl:[],tm:[],mt:[],rs:[],cur:null,tmr:{on:false,min:0},bo:3,pts:25,ptl:15,d2:true},S||{});delete S.pw;
