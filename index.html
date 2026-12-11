@@ -48,27 +48,35 @@ const K='torneio-novo-volei-v1';
 // >>> CONFIGURAÇÃO ONLINE (tempo real). Deixe vazio para usar só neste aparelho.
 // db = URL do Realtime Database (ex: https://meu-projeto-default-rtdb.firebaseio.com) · key = Web API Key
 const CFG={db:'https://torneionovovolei-default-rtdb.firebaseio.com',key:'AIzaSyAgX-O0ooEOkwiCU4uxpR8ewPGIPPivvfA',email:'admin@novovolei.app'};
+CFG.db=CFG.db.trim().replace(/\/+$/,'');CFG.key=CFG.key.trim();
 const ON=!!(CFG.db&&CFG.key),PWH='249c397bd8a39d88f70c9fe7f08fa2ffa292c1775209d8c0b0571e032bd13b65';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({pl:[],tm:[],mt:[],rs:[],cur:null,tmr:{on:false,min:0},bo:3,pts:25,ptl:15,d2:true},S||{});delete S.pw;
-let tab='live',adm=false,T={run:false,sec:0},tok,rtk,exp=0,MODE='rand',MN=0,pt,LS=0;
+let tab='live',adm=false,T={run:false,sec:0},tok,rtk,exp=0,MODE='rand',MN=0,pt,LS=0,LE='',SO=0;
 const $=i=>document.getElementById(i),can=()=>adm||!ON;
-const badge=()=>adm?'<span style="color:var(--gold)">🔓 Admin</span>':ON?(LS?'<span style="color:#4ade80">🟢 Ao vivo</span>':'<span style="color:#fb923c">🟠 Reconectando…</span>'):'';
+const badge=()=>adm?'<span style="color:var(--gold)">🔓 Admin</span>':ON?(LS?'<span style="color:#4ade80">🟢 Ao vivo</span>':'<span style="color:#fb923c">🟠 Reconectando…'+(LE=='401'||LE=='403'?' (sem permissão: confira as Regras)':LE=='404'?' (URL do banco incorreta?)':'')+'</span>'):'';
 const BO=m=>m.bo||S.bo||3,NEED=m=>Math.floor(BO(m)/2)+1,TG=m=>(m.tg&&m.tg[m.sets.length])||(BO(m)>1&&BO(m)%2&&m.sets.length>=BO(m)?(m.ptl||S.ptl||15):(m.pts||S.pts||25)),boT=m=>BO(m)==1?'set único':BO(m)%2?'melhor de '+BO(m)+' sets':BO(m)+' sets (todos jogados)';
-const norm=s=>{s.bkp=s.bkp||{};s.fmt=s.fmt||'rr';s.bo=s.bo||3;s.pts=s.pts||25;s.ptl=s.ptl||15;if(s.d2===undefined)s.d2=true;s.pl=s.pl||[];s.tm=s.tm||[];s.mt=s.mt||[];s.rs=s.rs||[];s.tm.forEach(t=>t.a=t.a||[]);s.mt.forEach(m=>{m.log=m.log||[];m.sets=m.sets||[[0,0]]});return s};norm(S);
+const norm=s=>{s.ng=s.ng||0;s.gm=s.gm||{};s.bkp=s.bkp||{};s.fmt=s.fmt||'rr';s.bo=s.bo||3;s.pts=s.pts||25;s.ptl=s.ptl||15;if(s.d2===undefined)s.d2=true;s.pl=s.pl||[];s.tm=s.tm||[];s.mt=s.mt||[];s.rs=s.rs||[];s.tm.forEach(t=>t.a=t.a||[]);s.mt.forEach(m=>{m.log=m.log||[];m.sets=m.sets||[[0,0]]});return s};norm(S);
 const stash=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const saveQ=()=>{fillBr();stash();if(ON&&adm){clearTimeout(pt);pt=setTimeout(push,250)}};
+const saveQ=()=>{fillBr();bkSync();stash();if(ON&&adm){clearTimeout(pt);pt=setTimeout(push,250)}};
 const save=()=>{saveQ();render()};
 async function push(){try{const{tmr,rs,bk,...p}=S;await fetch(`${CFG.db}/state.json?auth=${await token()}`,{method:'PUT',body:JSON.stringify(p)})}catch(e){}}
 async function authReq(u,b,ct){return(await fetch(u,{method:'POST',headers:{'Content-Type':ct},body:b})).json()}
 const setTok=(t,r,e)=>{tok=t;rtk=r;exp=Date.now()+(+e-60)*1000;localStorage.setItem('tnv-rt',r)};
 async function signIn(pw){try{const d=await authReq(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CFG.key}`,JSON.stringify({email:CFG.email,password:pw,returnSecureToken:true}),'application/json');if(!d.idToken)return false;setTok(d.idToken,d.refreshToken,d.expiresIn);return true}catch(e){alert('Sem conexão com o servidor.');return false}}
 async function token(){if(Date.now()<exp)return tok;const d=await authReq(`https://securetoken.googleapis.com/v1/token?key=${CFG.key}`,'grant_type=refresh_token&refresh_token='+rtk,'application/x-www-form-urlencoded');if(!d.id_token)throw Error('bad');setTok(d.id_token,d.refresh_token,d.expires_in);return tok}
-async function pull(){try{const d=await(await fetch(CFG.db+'/.json')).json()||{};
-  S.rs=Object.entries(d.rs||{}).map(([id,v])=>({id,...v})).sort((a,b)=>a.t-b.t);
-  if(!adm&&d.state){const{tmr,bk}=S;S=norm({...d.state,tmr,bk,rs:S.rs})}
-  stash();const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}catch(e){}}
-function listen(){let d;const f=()=>{clearTimeout(d);d=setTimeout(pull,250)};try{const es=new EventSource(CFG.db+'/.json');es.addEventListener('put',f);es.addEventListener('patch',f);es.onopen=()=>{LS=1;$('adm').innerHTML=badge()};es.onerror=()=>{LS=0;$('adm').innerHTML=badge()}}catch(e){}addEventListener('online',f);pull()}
+async function pull(){try{
+  const[a,b]=await Promise.all([fetch(CFG.db+'/state.json'),fetch(CFG.db+'/rs.json')]);
+  if(!a.ok||!b.ok)throw Error(a.ok?b.status:a.status);
+  const st=await a.json(),rs=await b.json();LS=1;LE='';
+  S.rs=Object.entries(rs||{}).map(([id,v])=>({id,...v})).sort((x,y)=>x.t-y.t);
+  if(!adm&&st){const{tmr,bk}=S;S=norm({...st,tmr,bk,rs:S.rs})}
+  stash();$('adm').innerHTML=badge();const el=document.activeElement;if(!el||!/INPUT|TEXTAREA|SELECT/.test(el.tagName))render()}
+  catch(e){LS=0;LE=String(e.message);$('adm').innerHTML=badge()}}
+function listen(){let d;const f=()=>{clearTimeout(d);d=setTimeout(pull,250)};
+  ['state','rs'].forEach((n,i)=>{try{const es=new EventSource(`${CFG.db}/${n}.json`);es.addEventListener('put',f);es.addEventListener('patch',f);
+    if(!i){es.onopen=()=>{SO=1;LS=1;$('adm').innerHTML=badge()};es.onerror=()=>{SO=0}}}catch(e){}});
+  addEventListener('online',f);setInterval(()=>{if(!SO)pull()},8000);pull()}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=i=>S.pl.find(p=>p.id==i)||{name:'—'};
@@ -192,7 +200,7 @@ setInterval(()=>{if(T.run){T.sec++;if(S.tmr.min>0&&T.sec>=S.tmr.min*60){T.run=fa
 // ---------- Sorteio ----------
 function teamsV(){
   if(!S.tm.length)return`<div class="c text-center"><div class="text-4xl mb-2">👥</div><p class="mut">${can()?'Os times ainda não foram montados.':'O admin ainda não montou os times.'}</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tm')">Montar os times</button>`:''}</div>`;
-  return`<h2>Times</h2>`+S.tm.map(t=>`<div class="c"><div class="font-black text-lg">${E(t.name)}</div><div class="text-sm" style="color:var(--gold)">⭐ ${E(P(t.s).name)} <span class="mut">(capitão/levantador)</span></div><div class="text-sm mt-1">${t.a.map(x=>E(P(x).name)).join(' · ')}</div></div>`).join('')+(can()?`<button class="b2 w-full" onclick="goA('tm')">⚙️ Gerenciar times</button>`:'');
+  return`<h2>Times</h2>`+S.tm.map(t=>`<div class="c"><div class="font-black text-lg">${E(t.name)}${S.fmt=='grp'&&S.gm[t.id]?` <span class="text-xs mut">· Chave ${S.gm[t.id]}</span>`:''}</div><div class="text-sm" style="color:var(--gold)">⭐ ${E(P(t.s).name)} <span class="mut">(capitão/levantador)</span></div><div class="text-sm mt-1">${t.a.map(x=>E(P(x).name)).join(' · ')}</div></div>`).join('')+(can()?`<button class="b2 w-full" onclick="goA('tm')">⚙️ Gerenciar times</button>`:'');
 }
 const det=(k,ic,t,sub,body)=>`<details class="c" ${OP.has(k)?'open':''} ontoggle="this.open?OP.add('${k}'):OP.delete('${k}')"><summary class="font-black cursor-pointer" style="color:var(--gold)">${ic} ${t}<div class="text-xs mut" style="font-weight:400">${sub}</div></summary><div class="mt-3">${body}</div></details>`;
 function plV(){
@@ -209,12 +217,13 @@ function tmAdm(){
   return`<div class="text-xs mut mb-2">Disponíveis: ${L.length} levantadores · ${A.length} atacantes</div><div class="flex gap-2 mb-3"><button class="${MODE=='rand'?'b':'b2'} flex-1" onclick="MODE='rand';render()">🎲 Sorteio</button><button class="${MODE=='man'?'b':'b2'} flex-1" onclick="MODE='man';render()">✋ Escolher na mão</button></div>
   ${MODE=='rand'?`<button class="b w-full" onclick="sort()">🎲 Sortear times</button><p class="text-xs mut mt-2">Cada time: 1 levantador/capitão + 3 atacantes sorteados. Depois você nomeia os times.</p>`:man}${cur}`;
 }
-const FM=[['rr','🔁','Todos contra todos','Pontos corridos: todos se enfrentam e a tabela define o campeão.'],['ko','🥊','Mata-mata','Chaveamento: quem perde está eliminado até sobrar o campeão.'],['rrko','🏅','Pontos corridos + fase final','Todos se enfrentam e os melhores jogam semifinal e final.'],['man','✋','Jogos na mão','Você escolhe cada confronto.']];
+const FM=[['rr','🔁','Todos contra todos','Pontos corridos: todos se enfrentam e a tabela define o campeão.'],['ko','🥊','Mata-mata','Chaveamento: quem perde está eliminado até sobrar o campeão.'],['rrko','🏅','Pontos corridos + fase final','Todos se enfrentam e os melhores jogam semifinal e final.'],['grp','🗂️','Chaves em grupo','Times divididos em Chave A, B, C, D… Todos se enfrentam dentro da chave e os melhores vão ao chaveamento.'],['man','✋','Jogos na mão','Você escolhe cada confronto.']];
 function tnV(){
   if(S.tm.length<2)return'<p class="mut text-sm">Monte pelo menos 2 times na etapa 2.</p>';
   const o=k=>S.tm.map((t,i)=>`<option value="${t.id}" ${i==k?'selected':''}>${E(t.name)}</option>`).join('');
   return`<label class="text-xs mut">Formato do torneio</label><div class="mt-1">${FM.map(([k,ic,t,d])=>`<button class="${S.fmt==k?'b':'b3'} w-full mb-2" style="text-align:left;padding:.7rem" onclick="S.fmt='${k}';save()">${ic} ${t}<div class="text-xs" style="font-weight:400">${d}</div></button>`).join('')}</div>
   ${S.fmt=='ko'?`<div class="p-2 rounded-xl mb-2" style="background:#0B1B3D"><label class="text-xs mut">Posição dos times no chaveamento</label><select class="in mb-2" onchange="KSEED=this.value"><option value="rand" ${KSEED=='rand'?'selected':''}>Sorteada</option><option value="ord" ${KSEED=='ord'?'selected':''}>Pela ordem dos times</option></select><label class="flex gap-2 text-sm"><input type="checkbox" ${K3?'checked':''} onchange="K3=this.checked"> Disputa de 3º lugar</label></div>`:''}
+  ${S.fmt=='grp'?grpUI():''}
   ${S.fmt=='rrko'?'<p class="text-xs mut mb-2">Quando os jogos de pontos terminarem, use o botão "Gerar fase final" na aba Tabela.</p>':''}
   ${S.fmt=='man'?'<p class="text-xs mut mb-2">Adicione os jogos abaixo, um por vez.</p>':`<button class="b w-full" onclick="gen()">⚙️ Gerar jogos automaticamente</button>${S.mt.length?'<p class="text-xs mt-1" style="color:#fb923c">Gerar de novo apaga as partidas atuais.</p>':''}`}
   <div class="mt-4 p-3 rounded-xl" style="background:#0B1B3D"><div class="font-bold mb-2">➕ Escolher quem joga contra quem</div><div class="flex gap-2 items-center"><select id="na" class="in">${o(0)}</select><span>x</span><select id="nb" class="in">${o(1)}</select></div><input id="nl" class="in mt-2" placeholder="Rótulo opcional (ex: Rodada 1)"><button class="b w-full mt-2" onclick="addMatch()">Adicionar jogo</button><p class="text-xs mut mt-2">Funciona em qualquer formato. Para trocar os times de um jogo que já existe, use a etapa 5.</p></div>`;
@@ -251,7 +260,7 @@ function delLog(mid,i){if(!adm)return;const m=gm(mid),l=m.log[i];
   m.log.splice(i,1);save()}
 function delTeam(id){const t=TM(id),n=S.mt.filter(m=>m.a==id||m.b==id).length;
   if(!ask(`Apagar "${t.name}" e as ${n} partida(s) desse time? Placares e jogadas dessas partidas também serão apagados.`))return;
-  S.tm=S.tm.filter(x=>x.id!=id);S.mt=S.mt.filter(m=>m.a!=id&&m.b!=id);if(!gm(S.cur))S.cur=null;save()}
+  S.tm=S.tm.filter(x=>x.id!=id);if(S.gm)delete S.gm[id];S.mt=S.mt.filter(m=>m.a!=id&&m.b!=id);if(!gm(S.cur))S.cur=null;save()}
 function build(teams,res){
   if((S.tm.length||S.mt.length)&&!ask('Isso substitui os times e apaga as partidas atuais.'))return;
   S.tm=teams.map((t,i)=>({id:uid(),name:t.name||'Time '+(i+1),s:t.s,a:t.a}));S.mt=[];S.cur=null;
@@ -273,6 +282,7 @@ function ko(ids){
   return out}
 function gen(){
   if(S.tm.length<2)return alert('Monte pelo menos 2 times antes.');
+  if(S.fmt=='grp')return genGrp();
   if(S.mt.length&&!ask('Isso apaga todas as partidas atuais (placares e jogadas) e cria novas.'))return;
   const ids=S.tm.map(t=>t.id);S.cur=null;
   S.mt=S.fmt=='ko'?ko(KSEED=='rand'?shuf(ids):ids):rr(ids);
@@ -301,14 +311,15 @@ function manual(){
 }
 
 // ---------- Tabela & Histórico ----------
-function calc(){
-  const r={};S.tm.forEach(t=>r[t.id]={t,j:0,v:0,d:0,sg:0,sp:0,pp:0,pc:0,pts:0});
+function calc(ids){
+  const r={};S.tm.filter(t=>!ids||ids.includes(t.id)).forEach(t=>r[t.id]={t,j:0,v:0,d:0,sg:0,sp:0,pp:0,pc:0,pts:0});
   S.mt.filter(m=>m.st=='done'&&m.ph!='k').forEach(m=>{const w=wins(m),A=r[m.a],B=r[m.b];if(!A||!B)return;
     A.j++;B.j++;A.sg+=w[0];A.sp+=w[1];B.sg+=w[1];B.sp+=w[0];
     m.sets.forEach(s=>{A.pp+=s[0];A.pc+=s[1];B.pp+=s[1];B.pc+=s[0]});
     if(w[0]>w[1]){A.v++;B.d++;A.pts+=3}else if(w[1]>w[0]){B.v++;A.d++;B.pts+=3}else{A.pts++;B.pts++}});
   return Object.values(r).sort((x,y)=>y.pts-x.pts||(y.sg-y.sp)-(x.sg-x.sp)||(y.pp-y.pc)-(x.pp-x.pc));
 }
+const stTable=(t,rows)=>`<div class="c overflow-x-auto"><h2>${E(t)}</h2><table style="min-width:460px"><tr><th>#</th><th style="text-align:left">Time</th><th>Pts</th><th>J</th><th>V</th><th>D</th><th>SF</th><th>SC</th><th>PF</th><th>PC</th><th>Sets</th><th>Saldo</th></tr>${rows.map((x,i)=>`<tr><td>${i==0&&x.j?'🥇':i+1}</td><td><b>${E(x.t.name)}</b><div class="text-xs mut">⭐ ${E(P(x.t.s).name)}</div></td><td class="font-black" style="color:var(--gold)">${x.pts}</td><td>${x.j}</td><td>${x.v}</td><td>${x.d}</td><td>${x.sg}</td><td>${x.sp}</td><td>${x.pp}</td><td>${x.pc}</td><td>${x.sg-x.sp}</td><td>${x.pp-x.pc}</td></tr>`).join('')}</table></div>`;
 function tableV(){
   if(!S.tm.length)return`<div class="c text-center"><div class="text-4xl mb-2">📊</div><p class="mut">A tabela aparece depois que os times forem montados.</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tm')">Montar os times</button>`:''}</div>`;
   const grp=S.mt.filter(m=>m.ph!='k'),kos=S.mt.filter(m=>m.ph=='k'),dn=grp.filter(m=>m.st=='done'),pd=grp.filter(m=>m.st!='done');
@@ -318,9 +329,10 @@ function tableV(){
   if(ch)h+=`<div class="c text-center" style="border:2px solid var(--gold)"><div class="text-5xl">🏆</div><div class="text-xs mut">Campeão</div><div class="text-2xl font-black" style="color:var(--gold)">${E(TM(ch).name)}</div><div class="text-sm">⭐ ${E(P(TM(ch).s).name)}</div></div>`;
   if(kos.length)h+=`<div class="c"><h2>Chaveamento</h2>${[...new Set(kos.map(m=>m.rd))].map(r=>`<div class="text-xs mut mt-3 mb-1">${E(r)}</div>${kos.filter(m=>m.rd==r).map(mrow).join('')}`).join('')}<p class="text-xs mut mt-2">Em caso de empate, o admin ajusta o placar para definir quem avança.</p></div>`;
   if(can()&&S.fmt=='rrko'&&!kos.length&&grp.length)h+=`<button class="b w-full mb-3" onclick="finalM()">🏅 Gerar fase final</button>`;
-  if(S.fmt!='ko'||grp.length){const rows=calc();h+=`<div class="c overflow-x-auto"><h2>Classificação</h2><table><tr><th>#</th><th style="text-align:left">Time</th><th>Pts</th><th>J</th><th>V</th><th>D</th><th>Sets</th><th>Saldo</th></tr>
-  ${rows.map((x,i)=>`<tr><td>${i==0&&x.j?'🥇':i+1}</td><td><b>${E(x.t.name)}</b><div class="text-xs mut">⭐ ${E(P(x.t.s).name)}</div></td><td class="font-black" style="color:var(--gold)">${x.pts}</td><td>${x.j}</td><td>${x.v}</td><td>${x.d}</td><td>${x.sg-x.sp}</td><td>${x.pp-x.pc}</td></tr>`).join('')}</table>
-  <p class="text-xs mut mt-2">Vitória = 3 pts · J jogos · V vitórias · D derrotas · Sets e Saldo = diferença de sets e de pontos</p></div>`}
+  const gs=S.fmt=='grp'?groups().filter(g=>g.t.length):[];
+  if(gs.length)h+=gs.map(g=>stTable('Chave '+g.n,calc(g.t))).join('')+(can()?`<button class="b w-full mb-3" onclick="qualM()">🏁 Classificar para o chaveamento</button>`:'');
+  else if(S.fmt!='ko'||grp.length)h+=stTable('Classificação',calc());
+  if(gs.length||S.fmt!='ko'||grp.length)h+=`<p class="text-xs mut mb-3">Vitória = 3 pts · J jogos · V vitórias · D derrotas · SF e SC sets a favor e contra · PF e PC pontos a favor e contra · Sets e Saldo = diferença de sets e de pontos</p>`;
   if(!S.mt.length)h+=`<div class="c text-center"><p class="mut">Os jogos ainda não foram criados.</p>${can()?`<button class="b mt-3 px-5" onclick="goA('tn')">Escolher formato e gerar jogos</button>`:''}</div>`;
   if(grp.length)h+=`<div class="c"><h2>Próximos jogos</h2>${pd.map(mrow).join('')||'<p class="mut text-sm">Nenhum.</p>'}</div><div class="c"><h2>Histórico</h2>${dn.map(mrow).join('')||'<p class="mut text-sm">Nenhum jogo finalizado.</p>'}</div>`;
   return h;
@@ -366,7 +378,59 @@ async function addR(){
 }
 async function delR(i){if(!ask('Apagar este recado do mural?'))return;if(ON){try{await fetch(`${CFG.db}/rs/${i}.json?auth=${await token()}`,{method:'DELETE'});pull()}catch(e){}}else{S.rs=S.rs.filter(r=>r.id!=i);save()}}
 
+// ---------- Chaves em grupo ----------
+const GL=i=>String.fromCharCode(65+i);
+const groups=()=>Array.from({length:S.ng||0},(_,i)=>({n:GL(i),t:S.tm.filter(t=>(S.gm||{})[t.id]==GL(i)).map(t=>t.id)}));
+function grpUI(){const n=S.tm.length,ng=S.ng||Math.min(4,Math.max(2,n>>1)),L=Array.from({length:ng},(_,i)=>GL(i));if(!S.ng)S.ng=ng;
+  return`<div class="p-2 rounded-xl mb-2" style="background:#0B1B3D"><label class="text-xs mut">Quantas chaves? (você escolhe, sem relação com o número de times)</label><div class="flex gap-2 items-center mb-1"><input type="number" min="1" max="26" class="in" style="width:5rem" value="${ng}" onchange="setNg(this.value)">${[2,3,4,5,6].map(k=>`<button class="b3 px-3" onclick="setNg(${k})">${k}</button>`).join('')}</div>
+  <div class="text-xs mut mb-2">Chaves: ${L.join(' / ')}</div>
+  <button class="b w-full mb-2" onclick="sortGrp()">🎲 Sortear times nas chaves</button><div class="text-xs mut mb-1">Ou escolha a chave de cada time:</div>
+  ${S.tm.map(t=>`<div class="flex items-center gap-2 mb-1"><span class="flex-1 text-sm">${E(t.name)}</span><select class="in" style="width:7.5rem" onchange="setG('${t.id}',this.value)"><option value="">Sem chave</option>${L.map(l=>`<option ${S.gm[t.id]==l?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
+  <div class="text-xs mut mt-2">${groups().map(g=>`<b>Chave ${g.n}:</b> ${g.t.map(i=>E(TM(i).name)).join(', ')||'—'}`).join('<br>')}</div></div>`}
+function setNg(v){const n=Math.round(+v);if(!(n>=1&&n<=26))return alert('Escolha entre 1 e 26 chaves.');S.ng=n;save()}
+function setG(id,v){S.gm={...S.gm};if(v)S.gm[id]=v;else delete S.gm[id];save()}
+function sortGrp(){const ng=S.ng||2;S.gm={};shuf(S.tm.map(t=>t.id)).forEach((id,i)=>S.gm[id]=GL(i%ng));save()}
+function genGrp(){const gs=groups(),un=S.tm.filter(t=>!gs.some(g=>g.t.includes(t.id)));
+  if(!gs.length)return alert('Defina o número de chaves.');
+  if(un.length)return alert('Estes times estão sem chave: '+un.map(t=>t.name).join(', '));
+  if(!gs.some(g=>g.t.length>=2))return alert('Nenhuma chave tem 2 ou mais times, então não haveria jogos.');
+  const few=gs.filter(g=>g.t.length==1);if(few.length&&!ask('Chave '+few.map(g=>g.n).join(', ')+' tem só 1 time e não terá jogos.'))return;
+  if(S.mt.length&&!ask('Isso apaga todas as partidas atuais (placares e jogadas) e cria as partidas de cada chave.'))return;
+  S.cur=null;S.mt=gs.flatMap(g=>{const o=[];for(let i=0;i<g.t.length;i++)for(let j=i+1;j<g.t.length;j++)o.push(mkM(g.t[i],g.t[j],{rd:'Chave '+g.n,gp:g.n}));return o});
+  save();go('table')}
+const kOpts=gs=>[1,2,3,4].filter(k=>{const T=gs.reduce((a,g)=>a+Math.min(k,g.t.length),0);return T>=2&&T<=8});
+function qualM(){const gs=groups().filter(g=>g.t.length),ks=kOpts(gs);
+  if(!ks.length)return alert('Com essas chaves, nenhum número de classificados resulta em 2 a 8 times, que é o tamanho do chaveamento.');
+  const pend=S.mt.some(m=>m.gp&&m.st!='done');
+  mod(`<h2>🏁 Classificar para o chaveamento</h2>${pend?'<p class="text-xs mb-2" style="color:#fb923c">Ainda há jogos das chaves sem terminar.</p>':''}<label class="text-xs mut">Quantos de cada chave se classificam?</label><select id="qk" class="in mb-2">${ks.map(k=>`<option>${k}</option>`).join('')}</select><p class="text-xs mut mb-3">Os cruzamentos são montados automaticamente. Quando o número de classificados não fecha o chaveamento, os melhores colocados ganham folga (avançam direto). Depois confira na aba Chave e toque em Confirmar e publicar.</p><button class="b w-full" onclick="doQual()">Classificar</button><button class="b2 w-full mt-2" onclick="closeM()">Cancelar</button>`)}
+function doQual(){const k=+$('qk').value,gs=groups().filter(g=>g.t.length),g=gs.length,R=gs.map(x=>calc(x.t).slice(0,k)),I=R.map(r=>r.map(x=>x.t.id)),full=I.every(r=>r.length==k);
+  let m={};
+  const cross=pr=>{const b=pr.length==4?'r1_':'r2_';pr.forEach((q,i)=>{m[b+2*i]=q[0];m[b+(2*i+1)]=q[1]})};
+  if(full&&g==4&&k==2)cross([[I[0][0],I[1][1]],[I[2][0],I[3][1]],[I[1][0],I[0][1]],[I[3][0],I[2][1]]]);
+  else if(full&&g==2&&k==4)cross([[I[0][0],I[1][3]],[I[1][1],I[0][2]],[I[1][0],I[0][3]],[I[0][1],I[1][2]]]);
+  else if(full&&g==2&&k==2)cross([[I[0][0],I[1][1]],[I[1][0],I[0][1]]]);
+  else if(full&&g==4&&k==1)cross([[I[0][0],I[1][0]],[I[2][0],I[3][0]]]);
+  else{
+    const pool=[];R.forEach((rows,gi)=>rows.forEach((r,ri)=>pool.push({id:r.t.id,ri,gi,pts:r.pts,sd:r.sg-r.sp,pd:r.pp-r.pc})));
+    pool.sort((a,b)=>a.ri-b.ri||b.pts-a.pts||b.sd-a.sd||b.pd-a.pd||a.gi-b.gi);
+    const T=pool.length,p=T<=2?2:T<=4?4:8;let ord=[1];while(ord.length<p){const q=ord.length*2+1;ord=ord.flatMap(x=>[x,q-x])}
+    const sl=ord.map(x=>pool[x-1]?pool[x-1].id:null),LV=[['r1_0','r1_1','r1_2','r1_3','r1_4','r1_5','r1_6','r1_7'],['r2_0','r2_1','r2_2','r2_3'],['r3_0','r3_1'],['ch']],li=p==8?0:p==4?1:2;
+    for(let i=0;i<p/2;i++){const A=sl[2*i],B=sl[2*i+1];if(A&&B){m[LV[li][2*i]]=A;m[LV[li][2*i+1]]=B}else m[LV[li+1][i]]=A||B}
+  }
+  closeM();S.bk=m;save();go('bracket')}
+
 // ---------- Chaveamento ----------
+const PAIRS=[['r1_0','r1_1','r2_0'],['r1_2','r1_3','r2_1'],['r1_4','r1_5','r2_2'],['r1_6','r1_7','r2_3'],['r2_0','r2_1','r3_0'],['r2_2','r2_3','r3_1'],['r3_0','r3_1','ch']];
+const RDN={r2:'Quartas de final',r3:'Semifinal',ch:'Final'};
+function effSlots(base){const e={...base};
+  PAIRS.forEach(([a,b,c])=>{if(base[c])return;const A=e[a],B=e[b];if(!A||!B)return;
+    const m=S.mt.find(x=>x.bk==c&&x.st=='done'&&((x.a==A&&x.b==B)||(x.a==B&&x.b==A)));if(!m)return;
+    const w=wins(m);if(w[0]!=w[1])e[c]=w[0]>w[1]?m.a:m.b});
+  return e}
+function bkSync(){if(!S.bkp||!Object.keys(S.bkp).length)return;const e=effSlots(S.bkp);
+  PAIRS.forEach(([a,b,c])=>{const A=e[a],B=e[b];if(!A||!B)return;const m=S.mt.find(x=>x.bk==c);
+    if(!m)S.mt.push(mkM(A,B,{ph:'k',bk:c,rd:RDN[c=='ch'?'ch':c.slice(0,2)]}));
+    else if(m.st=='wait'&&(m.a!=A||m.b!=B)){m.a=A;m.b=B;m.ra=ros(A);m.rb=ros(B)}})}
 const BW=120,BH=30,BK=(()=>{const o={};for(let i=0;i<8;i++)o['r1_'+i]=[0,6+i*38+(i>>1)*10];
   for(let i=0;i<4;i++)o['r2_'+i]=[150,(o['r1_'+2*i][1]+o['r1_'+(2*i+1)][1])/2];
   for(let i=0;i<2;i++)o['r3_'+i]=[300,(o['r2_'+2*i][1]+o['r2_'+(2*i+1)][1])/2];
@@ -381,11 +445,11 @@ function bracketSvg(sl,ed){
   return h+'</svg>'}
 function bracketV(){
   const pub=S.bkp||{},has=Object.keys(pub).length>0;
-  if(!adm)return`<h2>🏁 Chaveamento</h2><div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(pub,false)}</div>${has?`<p class="text-xs mut text-center">Atualizado às ${hm(S.bkpt)}</p>`:'<p class="text-sm mut text-center">O chaveamento ainda não foi divulgado pelo admin.</p>'}`;
+  if(!adm)return`<h2>🏁 Chaveamento</h2><div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(effSlots(pub),false)}</div>${has?`<p class="text-xs mut text-center">Atualizado às ${hm(S.bkpt)}</p>`:'<p class="text-sm mut text-center">O chaveamento ainda não foi divulgado pelo admin.</p>'}`;
   const dr=draft(),dirty=!same(dr,pub);
   return`<h2>🏁 Chaveamento</h2><div class="c"><div class="text-xs mut mb-2">Times — arraste até uma posição (ou toque na posição para escolher o time)</div><div class="flex flex-wrap gap-2">${S.tm.length?S.tm.map(t=>`<div class="b chip" onpointerdown="dgStart(event,'${t.id}')">${E(t.name)}</div>`).join(''):'<span class="mut text-sm">Monte os times primeiro (aba Admin).</span>'}</div></div>
-  <div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(dr,true)}</div>
-  ${dirty?'<div class="text-xs mb-2" style="color:#fb923c">⚠️ Há mudanças que os espectadores ainda não veem. Toque em Confirmar e publicar.</div>':has?'<div class="text-xs mb-2" style="color:#4ade80">✅ Publicado: os espectadores veem este chaveamento.</div>':''}
+  <div class="c" style="overflow-x:auto;padding:.6rem">${bracketSvg(effSlots(dr),true)}</div>
+  ${dirty?'<div class="text-xs mb-2" style="color:#fb923c">⚠️ Há mudanças que os espectadores ainda não veem. Toque em Confirmar e publicar.</div>':has?'<div class="text-xs mb-2" style="color:#4ade80">✅ Publicado. Os jogos são criados e os vencedores avançam sozinhos quando cada partida termina.</div>':''}
   <div class="flex gap-2"><button class="b flex-1" onclick="pubBk()">✅ Confirmar e publicar</button><button class="b3 flex-1" onclick="clrBk()">🧹 Limpar</button></div>`;
 }
 function setSlot(k,id){const d={...draft()};if(id)d[k]=id;else delete d[k];S.bk=d;saveQ();render()}
